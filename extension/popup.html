@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Meu Cofre</title>
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+<!-- ===== Conectar (primeira vez) ===== -->
+<section id="s-connect" class="screen">
+  <div class="hero">🔐</div>
+  <h1>Conectar ao seu cofre</h1>
+  <p class="muted">Use o <strong>mesmo e-mail e senha-mestra</strong> da sincronização do app Meu Cofre.</p>
+  <label class="field"><span>E-mail</span>
+    <input id="c-email" type="email" autocapitalize="none" placeholder="voce@email.com" /></label>
+  <label class="field"><span>Senha-mestra</span>
+    <input id="c-pass" type="password" placeholder="sua senha-mestra" /></label>
+  <p id="c-err" class="error"></p>
+  <button id="c-go" class="btn btn-primary">Conectar</button>
+  <a id="c-app" class="linkline" href="https://rafaelduncanmeira-star.github.io/meu-cofre/" target="_blank" rel="noopener">Ainda não tem cofre? Crie no app →</a>
+</section>
+
+<!-- ===== Desbloquear ===== -->
+<section id="s-unlock" class="screen">
+  <div class="hero">🔐</div>
+  <h1>Cofre bloqueado</h1>
+  <p class="muted" id="u-email"></p>
+  <label class="field"><span>Senha-mestra</span>
+    <input id="u-pass" type="password" placeholder="sua senha-mestra" /></label>
+  <p id="u-err" class="error"></p>
+  <button id="u-go" class="btn btn-primary">Desbloquear</button>
+</section>
+
+<!-- ===== Lista ===== -->
+<section id="s-list" class="screen">
+  <header class="bar">
+    <strong>Meu Cofre</strong>
+    <span class="bar-actions">
+      <button id="l-sync" class="ibtn" title="Sincronizar agora">↻</button>
+      <button id="l-lock" class="ibtn" title="Bloquear">🔒</button>
+    </span>
+  </header>
+  <input id="l-search" type="search" placeholder="Buscar…" autocomplete="off" />
+  <div id="l-site" class="muted sitehint"></div>
+  <main id="l-items"></main>
+  <footer class="foot">
+    <a href="https://rafaelduncanmeira-star.github.io/meu-cofre/" target="_blank" rel="noopener">Abrir o app completo (adicionar/editar) →</a>
+  </footer>
+</section>
+
+<div id="toast" class="toast"></div>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

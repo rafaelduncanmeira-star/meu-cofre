@@ -92,6 +92,33 @@ python3 -m http.server 8000
 ```
 Depois abra <http://localhost:8000> no navegador.
 
+## Extensão do Chrome — preencher senhas automaticamente (Fase 4 — pronta ✅)
+
+A pasta [`extension/`](extension/) contém a extensão do Meu Cofre para o
+Chrome do computador (Mac e PC): ela mostra as senhas **do site que você está
+visitando** e preenche usuário + senha com um clique.
+
+**Instalar (Mac ou PC):**
+
+1. Tenha a pasta `extension` no computador.
+   - No Mac: já está aqui, dentro da pasta do projeto.
+   - No PC: baixe o projeto em
+     <https://github.com/rafaelduncanmeira-star/meu-cofre/archive/refs/heads/main.zip>
+     e descompacte.
+2. No Chrome, abra `chrome://extensions` (digite na barra de endereço).
+3. Ligue o **"Modo do desenvolvedor"** (canto superior direito).
+4. Clique em **"Carregar sem compactação"** (ou *Load unpacked*) e escolha a
+   pasta `extension`.
+5. O cadeado 🔐 aparece na barra do Chrome (fixe-o pelo ícone de quebra-cabeça).
+
+**Usar:** clique no cadeado → na primeira vez, entre com o **mesmo e-mail e
+senha-mestra** da sincronização → pronto. Em um site de login, clique no
+cadeado e depois em **Preencher**. Fica desbloqueada por 15 minutos e bloqueia
+sozinha; a chave nunca é gravada em disco.
+
+> Adicionar/editar senhas continua sendo pelo app — a extensão sincroniza e
+> lê o mesmo cofre.
+
 ## Colocar no seu celular
 
 1. Abra **<https://rafaelduncanmeira-star.github.io/meu-cofre/>** no Safari do
