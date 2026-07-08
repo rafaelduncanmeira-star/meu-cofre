@@ -1,0 +1,235 @@
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#0b1220" />
+<meta name="description" content="Seu cofre de senhas pessoal, criptografado de ponta a ponta." />
+
+<!-- PWA / iOS -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Meu Cofre" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+
+<title>Meu Cofre</title>
+
+<link rel="stylesheet" href="styles.css" />
+
+<div id="app">
+
+  <!-- ============ TELA: Carregando ============ -->
+  <section id="screen-loading" class="screen is-active">
+    <div class="center-stack">
+      <div class="logo-mark">🔐</div>
+      <p class="muted">Abrindo o cofre…</p>
+    </div>
+  </section>
+
+  <!-- ============ TELA: Criar cofre (primeira vez) ============ -->
+  <section id="screen-setup" class="screen">
+    <div class="auth-card">
+      <div class="logo-mark">🔐</div>
+      <h1>Crie seu cofre</h1>
+      <p class="muted">
+        Escolha uma <strong>senha-mestra</strong>. Ela abre o cofre e é usada para
+        criptografar tudo. Guarde-a muito bem:
+        <strong>se você esquecer, não há como recuperar</strong> as senhas.
+      </p>
+
+      <form id="form-setup" autocomplete="off">
+        <label class="field">
+          <span>Senha-mestra</span>
+          <div class="input-reveal">
+            <input id="setup-pass" type="password" inputmode="text"
+                   autocomplete="new-password" placeholder="Uma frase longa e memorável" required />
+            <button type="button" class="reveal-btn" data-reveal="setup-pass" aria-label="Mostrar senha">👁</button>
+          </div>
+        </label>
+
+        <div id="setup-strength" class="strength" aria-hidden="true">
+          <div class="strength-bar"><span></span></div>
+          <span class="strength-label"></span>
+        </div>
+
+        <label class="field">
+          <span>Confirme a senha-mestra</span>
+          <div class="input-reveal">
+            <input id="setup-pass2" type="password" autocomplete="new-password"
+                   placeholder="Digite de novo" required />
+            <button type="button" class="reveal-btn" data-reveal="setup-pass2" aria-label="Mostrar senha">👁</button>
+          </div>
+        </label>
+
+        <label class="checkline">
+          <input id="setup-ack" type="checkbox" required />
+          <span>Entendo que, se eu esquecer a senha-mestra, perco o acesso ao cofre.</span>
+        </label>
+
+        <p id="setup-error" class="error" role="alert"></p>
+
+        <button type="submit" class="btn btn-primary btn-block">Criar cofre</button>
+      </form>
+
+      <button id="setup-restore" type="button" class="link-plain">Já tenho um cofre em outro aparelho</button>
+    </div>
+  </section>
+
+  <!-- ============ TELA: Desbloquear ============ -->
+  <section id="screen-unlock" class="screen">
+    <div class="auth-card">
+      <div class="logo-mark">🔐</div>
+      <h1>Bem-vindo de volta</h1>
+      <p class="muted">Digite sua senha-mestra para abrir o cofre.</p>
+
+      <form id="form-unlock" autocomplete="off">
+        <label class="field">
+          <span>Senha-mestra</span>
+          <div class="input-reveal">
+            <input id="unlock-pass" type="password" autocomplete="current-password"
+                   placeholder="Sua senha-mestra" required autofocus />
+            <button type="button" class="reveal-btn" data-reveal="unlock-pass" aria-label="Mostrar senha">👁</button>
+          </div>
+        </label>
+
+        <p id="unlock-error" class="error" role="alert"></p>
+
+        <button type="submit" class="btn btn-primary btn-block">Desbloquear</button>
+      </form>
+
+      <button id="unlock-reset" type="button" class="link-danger">Apagar cofre e recomeçar</button>
+    </div>
+  </section>
+
+  <!-- ============ TELA: Cofre (lista) ============ -->
+  <section id="screen-vault" class="screen">
+    <header class="topbar">
+      <h1 class="topbar-title">Meu Cofre</h1>
+      <div class="topbar-actions">
+        <button id="btn-settings" class="icon-btn" aria-label="Configurações">⚙️</button>
+        <button id="btn-lock" class="icon-btn" aria-label="Bloquear cofre">🔒</button>
+      </div>
+    </header>
+
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Buscar por nome, usuário ou site…"
+             autocomplete="off" aria-label="Buscar" />
+    </div>
+
+    <main id="vault-list" class="vault-list" aria-live="polite"></main>
+
+    <div id="vault-empty" class="empty-state" hidden>
+      <div class="empty-emoji">🗝️</div>
+      <p>Seu cofre está vazio.</p>
+      <p class="muted">Toque no <strong>+</strong> para guardar sua primeira senha.</p>
+    </div>
+
+    <button id="btn-add" class="fab" aria-label="Adicionar senha">+</button>
+  </section>
+
+  <!-- ============ TELA: Item (ver / editar / criar) ============ -->
+  <section id="screen-item" class="screen">
+    <header class="topbar">
+      <button id="item-back" class="icon-btn" aria-label="Voltar">‹</button>
+      <h1 id="item-title-bar" class="topbar-title">Nova senha</h1>
+      <div class="topbar-actions">
+        <button id="item-delete" class="icon-btn" aria-label="Excluir" hidden>🗑️</button>
+      </div>
+    </header>
+
+    <form id="form-item" class="item-form" autocomplete="off">
+      <input type="hidden" id="item-id" />
+
+      <label class="field">
+        <span>Nome / Serviço</span>
+        <input id="item-title" type="text" placeholder="Ex.: Gmail, Nubank, Instagram" required />
+      </label>
+
+      <label class="field">
+        <span>Usuário / E-mail</span>
+        <div class="input-reveal">
+          <input id="item-username" type="text" placeholder="seu@email.com" autocapitalize="none" />
+          <button type="button" class="reveal-btn" data-copy="item-username" aria-label="Copiar usuário">⧉</button>
+        </div>
+      </label>
+
+      <label class="field">
+        <span>Senha</span>
+        <div class="input-reveal">
+          <input id="item-password" type="password" placeholder="Senha" autocapitalize="none" />
+          <button type="button" class="reveal-btn" data-reveal="item-password" aria-label="Mostrar senha">👁</button>
+          <button type="button" class="reveal-btn" data-copy="item-password" aria-label="Copiar senha">⧉</button>
+        </div>
+      </label>
+
+      <button type="button" id="btn-generate" class="btn btn-ghost btn-block">🎲 Gerar senha forte</button>
+
+      <label class="field">
+        <span>Site (opcional)</span>
+        <input id="item-url" type="url" inputmode="url" placeholder="https://…" autocapitalize="none" />
+      </label>
+
+      <label class="field">
+        <span>Anotações (opcional)</span>
+        <textarea id="item-notes" rows="3" placeholder="Perguntas de segurança, PIN, etc."></textarea>
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-block">Salvar</button>
+    </form>
+  </section>
+
+  <!-- ============ TELA: Configurações ============ -->
+  <section id="screen-settings" class="screen">
+    <header class="topbar">
+      <button id="settings-back" class="icon-btn" aria-label="Voltar">‹</button>
+      <h1 class="topbar-title">Configurações</h1>
+      <div class="topbar-actions"></div>
+    </header>
+
+    <div class="settings-list">
+      <div class="settings-group">
+        <h2>Segurança</h2>
+        <button id="btn-change-master" class="settings-row">
+          <span>Trocar senha-mestra</span><span class="chev">›</span>
+        </button>
+        <label class="settings-row">
+          <span>Bloquear após inatividade</span>
+          <select id="autolock-select">
+            <option value="60000">1 minuto</option>
+            <option value="300000">5 minutos</option>
+            <option value="900000">15 minutos</option>
+            <option value="0">Nunca (não recomendado)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="settings-group">
+        <h2>Backup</h2>
+        <button id="btn-export" class="settings-row">
+          <span>Exportar cópia criptografada</span><span class="chev">›</span>
+        </button>
+        <button id="btn-import" class="settings-row">
+          <span>Importar cópia</span><span class="chev">›</span>
+        </button>
+        <input id="import-file" type="file" accept="application/json,.gds,.json" hidden />
+      </div>
+
+      <div class="settings-group">
+        <h2>Sincronização entre aparelhos</h2>
+        <div id="sync-body"><!-- preenchido pelo app.js --></div>
+      </div>
+
+      <div class="settings-group">
+        <h2>Sobre</h2>
+        <div class="settings-row settings-row--static">
+          <span class="muted">Meu Cofre · versão 1.1 (com sincronização)<br />Criptografia AES-GCM 256 · PBKDF2-SHA256 · sync ponta-a-ponta</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast de avisos -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+</div>
+
+<script type="module" src="app.js"></script>
