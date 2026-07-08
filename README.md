@@ -39,10 +39,16 @@ o servidor (Supabase) guarda apenas texto cifrado — nunca as senhas em si.
 > senha só, e nem o servidor nem ninguém com acesso ao banco consegue ler as
 > suas senhas.
 
-## Próxima fase
+## Publicado na internet (Fase 3 — pronta ✅)
 
-- **Fase 3 — Publicar** numa URL com HTTPS para instalar no celular (veja
-  “Colocar no seu celular”, abaixo).
+O app está no ar em:
+
+**<https://rafaelduncanmeira-star.github.io/meu-cofre/>**
+
+Hospedado de graça no GitHub Pages (repositório
+`rafaelduncanmeira-star/meu-cofre`). Para publicar qualquer mudança futura:
+`git add -A && git commit -m "mudança" && git push` — o site atualiza sozinho
+em ~1 minuto.
 
 ---
 
@@ -86,13 +92,13 @@ python3 -m http.server 8000
 ```
 Depois abra <http://localhost:8000> no navegador.
 
-## Colocar no seu celular (rápido, sem conta)
+## Colocar no seu celular
 
-1. Acesse <https://app.netlify.com/drop> no computador.
-2. Arraste a pasta **"Guardador de senhas"** para a página.
-3. Em segundos você recebe um endereço `https://…netlify.app`.
-4. Abra esse endereço **no iPhone** (Safari) → botão Compartilhar →
-   **"Adicionar à Tela de Início"**. Pronto, vira um app com ícone.
+1. Abra **<https://rafaelduncanmeira-star.github.io/meu-cofre/>** no Safari do
+   iPhone (ou Chrome no Android).
+2. Toque no botão **Compartilhar** (quadrado com seta para cima).
+3. Toque em **"Adicionar à Tela de Início"** e confirme.
+4. Pronto: o Meu Cofre vira um app com ícone, tela cheia e funciona offline.
 
 > Com a sincronização ativada (seção acima), as senhas aparecem iguais no
 > celular e no computador. Sem ativá-la, cada aparelho fica com seu próprio
