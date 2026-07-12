@@ -1,10 +1,12 @@
 /* ===================================================================
-   service-worker.js — cache offline (app shell)
-   Estratégia: cache-first para os arquivos do app. Como o cofre é 100%
-   local, o app funciona sem internet depois da primeira visita.
+   service-worker.js — offline + atualização automática
+   Estratégia: NETWORK-FIRST para os arquivos do app (sempre pega a
+   versão mais nova quando há internet; o cache é só reserva offline).
+   Assim, mudanças publicadas chegam sozinhas, sem precisar limpar cache
+   nem trocar de versão manualmente. O cofre em si é 100% local.
    =================================================================== */
 
-const CACHE = "meucofre-v2";
+const CACHE = "meucofre-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -38,19 +40,18 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
+  if (new URL(req.url).origin !== self.location.origin) return; // deixa Supabase etc. passarem
+
+  // Network-first: tenta a rede, cai para o cache se estiver offline.
   e.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req)
-        .then((res) => {
-          // guarda cópias de arquivos do próprio app conforme forem pedidos
-          if (res.ok && new URL(req.url).origin === self.location.origin) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-    })
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
   );
 });
