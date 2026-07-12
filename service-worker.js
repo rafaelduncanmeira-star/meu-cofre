@@ -42,9 +42,9 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   if (new URL(req.url).origin !== self.location.origin) return; // deixa Supabase etc. passarem
 
-  // Network-first: tenta a rede, cai para o cache se estiver offline.
+  // Network-first: tenta a rede (ignorando cache HTTP), cai para o cache se offline.
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: "reload" })
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
